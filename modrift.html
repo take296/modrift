@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modrift</title>
+<style>
+:root{
+  --bg:#0d1117;--surface:#141920;--surface2:#1c2333;--surface3:#243046;
+  --border:#2a3649;--border2:#374660;
+  --text:#e6edf3;--text2:#8b98a8;--text3:#5a6a82;
+  --green:#1bd96a;--green-dim:#0d4d2a;--green-bg:#0a1f13;
+  --purple:#7c3aed;--purple-dim:#3b1a8c;--purple-bg:#1e1040;
+  --red:#ff6b6b;--red-dim:#6b1a1a;--red-bg:#1a0d0d;
+  --yellow:#f0b429;--yellow-bg:#1a1200;
+  --radius:12px;--radius-sm:8px;--radius-xs:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  padding:0;
+}
+
+/* ===== TOPBAR ===== */
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 32px;height:60px;display:flex;align-items:center;gap:16px;
+  position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-text{font-size:20px;font-weight:700;letter-spacing:-0.5px;line-height:1;font-family:'Courier New',Courier,monospace}
+.logo-mod{color:#1bd96a}
+.logo-rift{color:var(--text)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tag{
+  font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;
+  background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-dim);
+  letter-spacing:.3px;
+}
+
+/* ===== MAIN ===== */
+.main{max-width:900px;margin:0 auto;padding:36px 24px 100px}
+
+/* ===== HERO ===== */
+.hero{text-align:center;padding:48px 20px 40px}
+.hero h1{font-size:32px;font-weight:800;letter-spacing:-.5px;margin-bottom:12px;line-height:1.2}
+.hero h1 span{
+  background:linear-gradient(90deg,#7c3aed,#1bd96a);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent
+}
+.hero p{font-size:15px;color:var(--text2);max-width:480px;margin:0 auto 32px;line-height:1.6}
+.steps{
+  display:flex;align-items:center;justify-content:center;gap:0;
+  flex-wrap:wrap;margin-bottom:0
+}
+.step{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text3)}
+.step-num{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--text2);flex-shrink:0
+}
+.step-arrow{color:var(--border2);margin:0 8px;font-size:12px}
+
+/* ===== UPLOAD ZONE ===== */
+.upload-section{margin-bottom:24px}
+.drop-zone{
+  border:2px dashed var(--border2);border-radius:var(--radius);
+  padding:48px 24px;text-align:center;cursor:pointer;
+  transition:all .2s;background:var(--surface);position:relative;overflow:hidden;
+}
+.drop-zone::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.06) 0%,transparent 70%);
+  pointer-events:none
+}
+.drop-zone:hover,.drop-zone.drag-over{
+  border-color:var(--purple);background:var(--purple-bg)
+}
+.dz-icon{font-size:40px;margin-bottom:14px}
+.dz-title{font-size:18px;font-weight:600;margin-bottom:6px}
+.dz-sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+.dz-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dz-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border2);background:var(--surface2);
+  color:var(--text);transition:all .15s
+}
+.dz-btn:hover{border-color:var(--purple);background:var(--purple-bg);color:#c4b5fd}
+.dz-btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.dz-btn.primary:hover{background:#6d28d9}
+.dz-btn svg{width:15px;height:15px;flex-shrink:0}
+.dz-divider{font-size:12px;color:var(--text3);margin-top:16px}
+
+input[type=file]{display:none}
+
+/* ===== CONFIG BAR ===== */
+.config-panel{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 20px;margin-bottom:20px;display:none;
+}
+.config-top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.config-top h2{font-size:14px;font-weight:600}
+.mod-count{
+  font-size:12px;padding:2px 10px;border-radius:20px;
+  background:var(--surface2);border:1px solid var(--border);color:var(--text2)
+}
+.config-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.config-group{display:flex;flex-direction:column;gap:5px}
+.config-group label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.config-group select{
+  background:var(--surface2);border:1px solid var(--border2);color:var(--text);
+  border-radius:var(--radius-xs);padding:8px 12px;font-size:13px;outline:none;
+  cursor:pointer;transition:border-color .15s;min-width:130px
+}
+.config-group select:hover,.config-group select:focus{border-color:var(--purple)}
+.config-actions{display:flex;gap:8px;margin-left:auto;align-items:flex-end}
+
+.btn{padding:9px 18px;border-radius:var(--radius-xs);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:var(--purple);color:#fff}
+.btn-primary:hover{background:#6d28d9}
+.btn-primary:disabled{background:var(--surface2);color:var(--text3);cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-success{
+  background:var(--green-dim);color:var(--green);
+  border:1px solid rgba(27,217,106,.3)
+}
+.btn-success:hover{background:rgba(27,217,106,.25)}
+.btn-success:disabled{background:var(--surface2);color:var(--text3);border-color:var(--border);cursor:not-allowed}
+
+/* ===== PROGRESS ===== */
+.progress-panel{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 20px;margin-bottom:20px;display:none
+}
+.progress-header{display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px}
+.progress-label{font-weight:500}
+.progress-pct{color:var(--text2)}
+.progress-bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--green));border-radius:3px;transition:width .3s;width:0%}
+.progress-sub{font-size:12px;color:var(--text3)}
+
+/* ===== SUMMARY ===== */
+.summary-grid{
+  display:none;margin-bottom:20px
+}
+.summary-inner{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px
+}
+.sum-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;position:relative;overflow:hidden
+}
+.sum-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px
+}
+.sum-card.s-update::after{background:var(--purple)}
+.sum-card.s-ok::after{background:var(--green)}
+.sum-card.s-fail::after{background:var(--red)}
+.sum-card.s-total::after{background:var(--border2)}
+.sum-num{font-size:28px;font-weight:800;line-height:1;margin-bottom:4px}
+.sum-card.s-update .sum-num{color:#c4b5fd}
+.sum-card.s-ok .sum-num{color:var(--green)}
+.sum-card.s-fail .sum-num{color:var(--red)}
+.sum-lbl{font-size:12px;color:var(--text2)}
+
+/* DL CTAバナー */
+.dl-cta{
+  background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(27,217,106,.08));
+  border:1px solid rgba(124,58,237,.35);border-radius:var(--radius);
+  padding:18px 22px;display:flex;align-items:center;gap:16px;
+  transition:border-color .2s
+}
+.dl-cta:hover{border-color:rgba(124,58,237,.6)}
+.dl-cta-icon{
+  width:44px;height:44px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),#4f46e5);
+  display:flex;align-items:center;justify-content:center;font-size:20px
+}
+.dl-cta-text{flex:1}
+.dl-cta-title{font-size:15px;font-weight:700;margin-bottom:3px}
+.dl-cta-sub{font-size:12px;color:var(--text2)}
+.dl-cta-sub .c-green{color:var(--green)}
+.dl-cta-sub .c-red{color:var(--red)}
+.dl-cta-btn{
+  padding:11px 24px;border-radius:var(--radius-sm);border:none;
+  background:linear-gradient(135deg,var(--purple),#4f46e5);
+  color:#fff;font-size:14px;font-weight:700;cursor:pointer;
+  white-space:nowrap;transition:all .2s;flex-shrink:0;
+  box-shadow:0 4px 16px rgba(124,58,237,.4)
+}
+.dl-cta-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,58,237,.5)}
+.dl-cta-btn:active{transform:translateY(0)}
+.dl-cta-btn:disabled{background:var(--surface2);color:var(--text3);box-shadow:none;transform:none;cursor:not-allowed}
+
+/* ===== FILTER BAR ===== */
+.filter-row{
+  display:flex;align-items:center;gap:8px;margin-bottom:14px;display:none;flex-wrap:wrap
+}
+.filter-label{font-size:12px;color:var(--text3);margin-right:4px}
+.filter-chip{
+  padding:5px 14px;border-radius:20px;font-size:12px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);
+  transition:all .15s
+}
+.filter-chip:hover{border-color:var(--border2);color:var(--text)}
+.filter-chip.active{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.filter-chip.fc-update.active{background:var(--purple-bg);color:#c4b5fd;border-color:var(--purple-dim)}
+.filter-chip.fc-ok.active{background:var(--green-bg);color:var(--green);border-color:rgba(27,217,106,.3)}
+.filter-chip.fc-fail.active{background:var(--red-bg);color:var(--red);border-color:var(--red-dim)}
+.filter-right{margin-left:auto;font-size:12px;color:var(--text3)}
+
+/* ===== MOD LIST ===== */
+.mod-list{display:flex;flex-direction:column;gap:6px}
+.mod-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  transition:border-color .2s,background .2s;position:relative
+}
+.mod-card:hover{border-color:var(--border2)}
+.mod-card.s-update{border-color:rgba(124,58,237,.5);background:rgba(124,58,237,.04)}
+.mod-card.s-ok{border-color:rgba(27,217,106,.25)}
+.mod-card.s-fail{border-color:rgba(255,107,107,.3);background:rgba(255,107,107,.04)}
+.mod-card.s-hidden{display:none!important}
+.mod-card.s-loading{opacity:.6}
+
+.mod-icon{
+  width:38px;height:38px;border-radius:var(--radius-xs);
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0
+}
+.mod-info{flex:1;min-width:160px}
+.mod-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.mod-file{font-size:11px;color:var(--text3);font-family:monospace}
+
+.mod-status{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{
+  font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;
+  white-space:nowrap;display:inline-flex;align-items:center;gap:4px
+}
+.b-idle{background:var(--surface2);color:var(--text3);border:1px solid var(--border)}
+.b-loading{background:var(--surface2);color:var(--text2);border:1px solid var(--border);animation:pulse 1.2s infinite}
+.b-update{background:var(--purple-bg);color:#c4b5fd;border:1px solid var(--purple-dim)}
+.b-ok{background:var(--green-bg);color:var(--green);border:1px solid rgba(27,217,106,.3)}
+.b-fail{background:var(--red-bg);color:var(--red);border:1px solid var(--red-dim)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.ver-arrow{color:var(--text3);font-size:12px;padding:0 2px}
+
+.mod-actions{display:flex;gap:6px;margin-left:auto}
+.lbtn{
+  padding:5px 11px;border-radius:var(--radius-xs);font-size:11px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);
+  text-decoration:none;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:4px
+}
+.lbtn:hover{border-color:var(--border2);color:var(--text)}
+.lbtn.dl{border-color:rgba(124,58,237,.4);color:#a78bfa;background:var(--purple-bg)}
+.lbtn.dl:hover{background:rgba(124,58,237,.2);border-color:var(--purple)}
+.lbtn.pg{color:var(--text3)}
+.lbtn.pg:hover{color:var(--text2)}
+.lbtn.search{color:var(--text3)}
+
+/* ===== BOTTOM BAR ===== */
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(13,17,23,.92);border-top:1px solid var(--border);
+  backdrop-filter:blur(12px);padding:12px 24px;
+  display:none;align-items:center;gap:16px;z-index:200
+}
+.bottom-bar.visible{display:flex}
+.bottom-info{font-size:13px;color:var(--text2)}
+.bottom-info strong{color:var(--green)}
+.bottom-bar .btn-success{padding:10px 22px;font-size:14px}
+.bottom-spacer{flex:1}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(8px);
+  background:var(--surface2);border:1px solid var(--border2);color:var(--text);
+  padding:12px 20px;border-radius:var(--radius-sm);font-size:13px;
+  opacity:0;transition:all .3s;pointer-events:none;z-index:999;
+  text-align:center;white-space:pre-line;box-shadow:0 8px 32px rgba(0,0,0,.5)
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast .t-icon{font-size:16px;margin-right:6px}
+
+/* ===== DL MODAL ===== */
+.dl-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  display:flex;align-items:center;justify-content:center;
+  z-index:500;opacity:0;transition:opacity .25s;pointer-events:none;
+  backdrop-filter:blur(6px)
+}
+.dl-overlay.show{opacity:1;pointer-events:all}
+.dl-modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:16px;padding:32px;width:100%;max-width:480px;
+  transform:translateY(16px) scale(.97);transition:transform .3s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 24px 64px rgba(0,0,0,.6)
+}
+.dl-overlay.show .dl-modal{transform:translateY(0) scale(1)}
+
+.dl-modal-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.dl-modal-icon{
+  width:48px;height:48px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple),#4f46e5);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+}
+.dl-modal-title{font-size:18px;font-weight:700;margin-bottom:3px}
+.dl-modal-sub{font-size:13px;color:var(--text2)}
+
+.dl-stage{
+  background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:16px;margin-bottom:16px
+}
+.dl-stage-label{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px
+}
+.dl-stage-name{font-size:13px;font-weight:600}
+.dl-stage-count{font-size:12px;color:var(--text2)}
+.dl-progress-track{height:8px;background:var(--surface3);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.dl-progress-fill{
+  height:100%;border-radius:4px;transition:width .3s;width:0%;
+  background:linear-gradient(90deg,var(--purple),var(--green))
+}
+.dl-progress-fill.pulsing{
+  background:linear-gradient(90deg,var(--purple),var(--green));
+  animation:shimmer 1.5s infinite
+}
+@keyframes shimmer{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.dl-current-file{font-size:11px;color:var(--text3);min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.dl-mod-list{
+  max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;
+  margin-bottom:16px;padding-right:2px
+}
+.dl-mod-list::-webkit-scrollbar{width:4px}
+.dl-mod-list::-webkit-scrollbar-track{background:transparent}
+.dl-mod-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.dl-mod-row{
+  display:flex;align-items:center;gap:10px;padding:7px 10px;
+  border-radius:6px;font-size:12px;background:var(--surface2);
+  transition:background .15s
+}
+.dl-mod-row.done{background:var(--green-bg)}
+.dl-mod-row.failed{background:var(--red-bg)}
+.dl-mod-row .dm-icon{font-size:14px;flex-shrink:0;width:18px;text-align:center}
+.dl-mod-row .dm-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)}
+.dl-mod-row.done .dm-name{color:var(--text)}
+.dl-mod-row .dm-status{font-size:11px;flex-shrink:0}
+.dl-mod-row.done .dm-status{color:var(--green)}
+.dl-mod-row.failed .dm-status{color:var(--red)}
+.dl-mod-row.pending .dm-status{color:var(--text3)}
+.dl-mod-row.active .dm-status{color:var(--purple);animation:pulse 1s infinite}
+
+.dl-complete{
+  display:none;text-align:center;padding:8px 0 4px
+}
+.dl-complete.show{display:block}
+.dl-complete-icon{font-size:36px;margin-bottom:10px}
+.dl-complete-title{font-size:16px;font-weight:700;margin-bottom:4px;color:var(--green)}
+.dl-complete-sub{font-size:13px;color:var(--text2);margin-bottom:16px}
+.dl-close-btn{
+  width:100%;padding:10px;border-radius:var(--radius-xs);border:none;
+  background:var(--green-dim);color:var(--green);font-size:14px;font-weight:600;
+  cursor:pointer;transition:background .15s
+}
+.dl-close-btn:hover{background:rgba(27,217,106,.25)}
+
+/* ===== EMPTY ===== */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-state p{font-size:14px}
+
+/* ===== FOOTER ===== */
+.footer{
+  border-top:1px solid var(--border);
+  background:var(--surface);
+  padding:32px 24px;
+  margin-top:60px
+}
+.footer-inner{max-width:900px;margin:0 auto}
+.footer-top{
+  display:flex;align-items:flex-start;gap:32px;flex-wrap:wrap;
+  margin-bottom:24px;padding-bottom:24px;
+  border-bottom:1px solid var(--border)
+}
+.footer-brand{flex:1;min-width:200px}
+.footer-logo{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.footer-logo-text{font-size:16px;font-weight:700;letter-spacing:-0.5px;font-family:'Courier New',Courier,monospace}
+.footer-brand-desc{font-size:12px;color:var(--text3);line-height:1.6;max-width:280px}
+.footer-section{min-width:160px}
+.footer-section h4{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.footer-section ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.footer-section li{font-size:12px;color:var(--text2);line-height:1.5}
+.footer-section a{color:var(--text2);text-decoration:none;transition:color .15s}
+.footer-section a:hover{color:var(--green)}
+
+.disclaimer-box{
+  background:rgba(240,180,41,.06);
+  border:1px solid rgba(240,180,41,.2);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;margin-bottom:20px
+}
+.disclaimer-box h4{
+  font-size:12px;font-weight:700;color:var(--yellow);
+  margin-bottom:8px;display:flex;align-items:center;gap:6px
+}
+.disclaimer-box p{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:6px}
+.disclaimer-box p:last-child{margin-bottom:0}
+
+.footer-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px
+}
+.footer-copy{font-size:11px;color:var(--text3)}
+.footer-badges{display:flex;gap:8px;flex-wrap:wrap}
+.footer-badge{
+  font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;
+  border:1px solid var(--border);color:var(--text3);
+  display:flex;align-items:center;gap:4px
+}
+.footer-badge.modrinth{border-color:rgba(27,217,106,.3);color:var(--green);background:var(--green-bg)}
+.footer-badge.oss{border-color:rgba(124,58,237,.3);color:#c4b5fd;background:var(--purple-bg)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="logo">
+    <span class="logo-text"><span class="logo-mod">Mod</span><span class="logo-rift">rift</span></span>
+  </div>
+  <span class="tag">Modrinth API</span>
+  <div class="topbar-right">
+    <span style="font-size:12px;color:var(--text3)">Powered by Modrinth</span>
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <h1>MODを、<span>新バージョンへ。</span></h1>
+  <p>modsフォルダのJARを読み込んで、移行先バージョンの最新MODを<br>Modrinthから自動で取得・一括ダウンロードします。</p>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><span>JARを選択</span></div>
+    <div class="step-arrow">›</div>
+    <div class="step"><div class="step-num">2</div><span>バージョン指定</span></div>
+    <div class="step-arrow">›</div>
+    <div class="step"><div class="step-num">3</div><span>自動検索</span></div>
+    <div class="step-arrow">›</div>
+    <div class="step"><div class="step-num">4</div><span>ZIP一括DL</span></div>
+  </div>
+</div>
+
+<!-- UPLOAD ZONE -->
+<div class="upload-section" id="upload-section">
+  <div class="drop-zone" id="drop-zone">
+    <div class="dz-icon">📦</div>
+    <div class="dz-title">ファイルをドロップ</div>
+    <div class="dz-sub">modsフォルダの .jar ファイルをここにドラッグ＆ドロップ</div>
+    <div class="dz-btns">
+      <button class="dz-btn primary" id="pick-jars-btn">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/></svg>
+        JARファイルを選択
+      </button>
+      <button class="dz-btn" id="pick-folder-btn">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M.54 3.87.5 3a2 2 0 0 1 2-2h3.19a2 2 0 0 1 1.37.53l.5.5h6.44A1.5 1.5 0 0 1 15.5 3.5v8a1.5 1.5 0 0 1-1.5 1.5H2a2 2 0 0 1-2-2V3.87z"/></svg>
+        フォルダごと選択
+      </button>
+    </div>
+    <div class="dz-divider">Ctrl+A で全選択してからJARファイルを選択するのが確実です</div>
+  </div>
+</div>
+
+<input type="file" id="file-jar" multiple accept=".jar">
+<input type="file" id="file-folder" multiple>
+
+<!-- CONFIG PANEL -->
+<div class="config-panel" id="config-bar">
+  <div class="config-top">
+    <h2>移行設定</h2>
+    <span class="mod-count" id="mod-count-badge">0個のMOD</span>
+  </div>
+  <div class="config-row">
+    <div class="config-group">
+      <label>移行先バージョン</label>
+      <select id="target-ver"><option value="">読み込み中...</option></select>
+    </div>
+    <div class="config-group">
+      <label>ローダー</label>
+      <select id="loader-sel">
+        <option value="fabric">Fabric</option>
+        <option value="forge">Forge</option>
+        <option value="neoforge">NeoForge</option>
+        <option value="quilt">Quilt</option>
+      </select>
+    </div>
+    <div class="config-actions">
+      <button class="btn btn-ghost" id="clear-btn">クリア</button>
+      <button class="btn btn-primary" id="search-btn">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>
+        バージョン検索
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-panel" id="progress-wrap">
+  <div class="progress-header">
+    <span class="progress-label" id="progress-text">準備中...</span>
+    <span class="progress-pct" id="progress-pct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="progress-sub" id="progress-sub"></div>
+</div>
+
+<!-- SUMMARY -->
+<div class="summary-grid" id="summary">
+  <div class="summary-inner" id="summary-inner"></div>
+  <div class="dl-cta" id="dl-cta" style="display:none">
+    <div class="dl-cta-icon">⬇</div>
+    <div class="dl-cta-text">
+      <div class="dl-cta-title" id="dl-cta-title">対応MODをまとめてダウンロード</div>
+      <div class="dl-cta-sub" id="dl-cta-sub"></div>
+    </div>
+    <button class="dl-cta-btn" id="dl-all-btn">ZIP一括ダウンロード</button>
+  </div>
+</div>
+
+<!-- FILTER -->
+<div class="filter-row" id="filter-bar">
+  <span class="filter-label">表示:</span>
+  <button class="filter-chip active" data-f="all">すべて</button>
+  <button class="filter-chip fc-update" data-f="update">更新あり</button>
+  <button class="filter-chip fc-ok" data-f="ok">最新版</button>
+  <button class="filter-chip fc-fail" data-f="fail">対応なし</button>
+  <span class="filter-right" id="filter-count"></span>
+</div>
+
+<!-- MOD LIST -->
+<div class="mod-list" id="mod-list">
+  <div class="empty-state"><p>上からJARファイルを読み込んでください</p></div>
+</div>
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="footer-logo-text"><span class="logo-mod">Mod</span><span class="logo-rift">rift</span></span>
+        </div>
+        <p class="footer-brand-desc">Minecraft MODのバージョン移行を補助する非公式ツールです。MODファイルの検索・ダウンロードにはModrinth APIを使用しています。</p>
+      </div>
+
+      <div class="footer-section">
+        <h4>外部サービス</h4>
+        <ul>
+          <li><a href="https://modrinth.com" target="_blank">Modrinth</a> — MODデータ・API提供</li>
+          <li><a href="https://modrinth.com/legal/terms" target="_blank">Modrinth 利用規約</a></li>
+          <li><a href="https://modrinth.com/legal/privacy" target="_blank">Modrinth プライバシー</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h4>このツールについて</h4>
+        <ul>
+          <li>Mojang Studios 非公式ツール</li>
+          <li>Modrinth 非公式ツール</li>
+          <li>ファイルの保存・送信は行いません</li>
+          <li>すべての処理はブラウザ内で完結</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="disclaimer-box">
+      <h4>⚠ 免責事項 / Disclaimer</h4>
+      <p>本ツール（Modrift）はMinecraft MODのバージョン移行を補助することを目的とした非公式・独立ツールです。Mojang Studios、Microsoft、およびModrinthとは一切関係がありません。</p>
+      <p>本ツールを通じてダウンロードされる各MODファイルの著作権は、それぞれのMOD作者に帰属します。本ツールはModrinth公開APIを通じてダウンロードを仲介するものであり、MODファイルの再配布・改変・販売は行いません。</p>
+      <p>本ツールの使用によって生じたいかなる損害についても、開発者は責任を負いません。各MODのライセンスはModrinthの各MODページでご確認ください。</p>
+      <p style="color:var(--text3);font-size:11px;margin-top:6px">This tool is not affiliated with, endorsed by, or connected to Mojang Studios, Microsoft, or Modrinth. All mod files remain the property of their respective authors and are subject to their individual licenses.</p>
+    </div>
+
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 Modrift — 非公式ツール / Unofficial Tool</span>
+      <div class="footer-badges">
+        <span class="footer-badge modrinth">⬡ Powered by Modrinth API</span>
+        <span class="footer-badge oss">🔒 ブラウザ内処理のみ</span>
+        <span class="footer-badge">📦 JSZip 3.10</span>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<!-- BOTTOM BAR -->
+<!-- bottom-bar removed: DL button moved to summary CTA -->
+
+<!-- DL MODAL -->
+<div class="dl-overlay" id="dl-overlay">
+  <div class="dl-modal" id="dl-modal">
+    <div class="dl-modal-header">
+      <div class="dl-modal-icon">⬇</div>
+      <div>
+        <div class="dl-modal-title">MODをダウンロード中</div>
+        <div class="dl-modal-sub" id="dl-modal-sub">Modrinthからファイルを取得しています...</div>
+      </div>
+    </div>
+
+    <div class="dl-stage" id="dl-stage-fetch">
+      <div class="dl-stage-label">
+        <span class="dl-stage-name">ファイルを取得中</span>
+        <span class="dl-stage-count" id="dl-fetch-count">0 / 0</span>
+      </div>
+      <div class="dl-progress-track">
+        <div class="dl-progress-fill" id="dl-fetch-bar"></div>
+      </div>
+      <div class="dl-current-file" id="dl-current-file">準備中...</div>
+    </div>
+
+    <div class="dl-mod-list" id="dl-mod-list"></div>
+
+    <div class="dl-complete" id="dl-complete">
+      <div class="dl-complete-icon">✅</div>
+      <div class="dl-complete-title" id="dl-complete-title">ダウンロード完了！</div>
+      <div class="dl-complete-sub" id="dl-complete-sub">ZIPを解凍してmodsフォルダに入れてください</div>
+      <button class="dl-close-btn" id="dl-close-btn">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+let mods = [];
+let filterState = 'all';
+
+// ---- ファイル選択ボタン ----
+const fileJar = document.getElementById('file-jar');
+const fileFolder = document.getElementById('file-folder');
+
+document.getElementById('pick-jars-btn').addEventListener('click', () => {
+  fileJar.removeAttribute('webkitdirectory');
+  fileJar.click();
+});
+
+document.getElementById('pick-folder-btn').addEventListener('click', () => {
+  fileFolder.setAttribute('webkitdirectory', '');
+  fileFolder.click();
+});
+
+fileJar.addEventListener('change', e => {
+  const jars = [...e.target.files].filter(f => f.name.endsWith('.jar'));
+  addFiles(jars);
+});
+
+fileFolder.addEventListener('change', e => {
+  const jars = [...e.target.files].filter(f => f.name.endsWith('.jar'));
+  if (jars.length) addFiles(jars);
+  else alert('JARファイルが見つかりませんでした。\nmodsフォルダを選択してください。');
+});
+
+// ---- ドラッグ＆ドロップ ----
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('drag-over');
+
+  // まず普通のファイルとして試みる
+  const directJars = [...e.dataTransfer.files].filter(f => f.name.endsWith('.jar'));
+  if (directJars.length) { addFiles(directJars); return; }
+
+  // フォルダドロップ対応（FileSystem API）
+  const items = [...e.dataTransfer.items];
+  if (!items.length) return;
+
+  const collected = [];
+  let pending = 0;
+
+  function readEntry(entry) {
+    if (!entry) return;
+    if (entry.isFile) {
+      if (entry.name.endsWith('.jar')) {
+        pending++;
+        entry.file(f => { collected.push(f); pending--; if (pending === 0) addFiles(collected); });
+      }
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      pending++;
+      function read() {
+        reader.readEntries(entries => {
+          if (entries.length === 0) { pending--; if (pending === 0 && collected.length) addFiles(collected); return; }
+          entries.forEach(readEntry);
+          read();
+        });
+      }
+      read();
+    }
+  }
+
+  items.forEach(item => {
+    if (item.webkitGetAsEntry) readEntry(item.webkitGetAsEntry());
+  });
+
+  setTimeout(() => {
+    if (collected.length === 0 && pending === 0) {
+      alert('ファイルを認識できませんでした。\n上の「JARファイルを複数選択」ボタンを使ってmodsフォルダの中のJARを選択してください。');
+    }
+  }, 1500);
+});
+
+// ---- Modrinthからバージョン一覧を取得 ----
+async function loadVersionList() {
+  const sel = document.getElementById('target-ver');
+  try {
+    const r = await fetch('https://api.modrinth.com/v2/tag/game_version');
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    // major release のみ抽出（snapshot除外）、新しい順
+    const releases = data
+      .filter(v => v.version_type === 'release')
+      .map(v => v.version)
+      .sort((a, b) => {
+        const pa = a.split('.').map(Number);
+        const pb = b.split('.').map(Number);
+        for (let i = 0; i < 3; i++) {
+          const d = (pb[i]||0) - (pa[i]||0);
+          if (d !== 0) return d;
+        }
+        return 0;
+      });
+    sel.innerHTML = releases.map(v =>
+      `<option value="${v}"${v === '1.21.1' ? ' selected' : ''}>${v}</option>`
+    ).join('');
+  } catch {
+    // フォールバック: よく使うバージョンを手動定義
+    const fallback = ['1.21.4','1.21.3','1.21.2','1.21.1','1.21','1.20.6','1.20.4','1.20.2','1.20.1','1.20','1.19.4','1.19.2','1.18.2','1.17.1','1.16.5'];
+    sel.innerHTML = fallback.map(v =>
+      `<option value="${v}"${v === '1.21.1' ? ' selected' : ''}>${v}</option>`
+    ).join('');
+  }
+}
+loadVersionList();
+
+// ---- ファイル追加 ----
+function addFiles(files) {
+  const exist = new Set(mods.map(m => m.filename));
+  let added = 0;
+  for (const f of files) {
+    if (exist.has(f.name)) continue;
+    const { name, version } = parseJar(f.name);
+    mods.push({ filename: f.name, name, version, slug: toSlug(name), status: 'idle', latestVersion: null, downloadUrl: null, pageUrl: null, hasUpdate: false });
+    added++;
+  }
+  if (!added) { alert('新しいJARファイルは見つかりませんでした（既に読み込み済みかもしれません）'); return; }
+  document.getElementById('upload-section').style.display = 'none';
+  document.getElementById('hero').style.display = 'none';
+  document.getElementById('config-bar').style.display = 'block';
+  updateSearchBtn();
+  render();
+}
+
+// ---- パース ----
+function parseJar(fn) {
+  const f = fn.replace(/\.jar$/i, '');
+  const pats = [
+    /^(.+?)[-_](?:fabric[-_]|forge[-_])?v?(\d+\.\d+[\d.\-+a-zA-Z]*)[-_](?:fabric|forge|neoforge|quilt|mc)[\d.]*/i,
+    /^(.+?)[-_]v?(\d+\.\d+[\d.\-+a-zA-Z]*)[-_](?:Fabric|Forge|NeoForge|mc\d)/i,
+    /^(.+?)[-_]v?(\d+\.\d[\d.]*(?:[-+][a-zA-Z0-9._]+)?)/i,
+  ];
+  for (const p of pats) {
+    const m = f.match(p);
+    if (m && m[2]) return { name: cleanName(m[1]), version: m[2] };
+  }
+  return { name: cleanName(f), version: '?' };
+}
+function cleanName(s) { return s.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim(); }
+function toSlug(s) { return s.toLowerCase().replace(/[_\s]+/g, '-').replace(/[^a-z0-9\-]/g, ''); }
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+// ---- 描画 ----
+function updateSearchBtn() {
+  document.getElementById('mod-count-badge').textContent = `${mods.length}個のMOD`;
+}
+
+function render() {
+  const list = document.getElementById('mod-list');
+  list.innerHTML = '';
+  updateFilterCount();
+  for (const m of mods) {
+    const el = makeCard(m);
+    if (filterState !== 'all' && getFilterState(m) !== filterState) el.classList.add('s-hidden');
+    list.appendChild(el);
+  }
+}
+
+function getFilterState(m) {
+  if (m.status === 'found' && m.hasUpdate) return 'update';
+  if (m.status === 'found' && !m.hasUpdate) return 'ok';
+  if (m.status === 'not-found') return 'fail';
+  return 'other';
+}
+
+function makeCard(m) {
+  const div = document.createElement('div');
+  div.className = 'mod-card ' + getCardClass(m);
+  div.id = 'mc__' + m.filename.replace(/[^a-zA-Z0-9]/g, '_');
+
+  let badge = '';
+  if (m.status === 'idle') badge = `<span class="badge b-idle">未検索</span>`;
+  else if (m.status === 'loading') badge = `<span class="badge b-loading">検索中...</span>`;
+  else if (m.status === 'not-found') badge = `<span class="badge b-fail">⚠ 指定バージョン非対応</span>`;
+  else if (m.status === 'found') {
+    if (m.hasUpdate) badge = `<span class="badge b-update">${esc(m.version)}</span><span class="arrow"> → </span><span class="badge b-ok">${esc(m.latestVersion)}</span>`;
+    else badge = `<span class="badge b-ok">✓ 最新 (${esc(m.latestVersion)})</span>`;
+  }
+
+  let acts = '';
+  if (m.status === 'found' && m.downloadUrl) acts += `<a class="lbtn dl" href="${m.downloadUrl}" download>⬇ DL</a>`;
+  if (m.pageUrl) acts += `<a class="lbtn" href="${m.pageUrl}" target="_blank">📄 ページ</a>`;
+  if (m.status === 'not-found') acts += `<a class="lbtn" href="https://modrinth.com/mods?q=${encodeURIComponent(m.name)}" target="_blank">🔎 手動</a>`;
+
+  div.innerHTML = `
+    <div class="mod-icon">${getIcon(m.name)}</div>
+    <div class="mod-info"><div class="mod-name">${esc(m.name)}</div><div class="mod-file">${esc(m.filename)}</div></div>
+    <div class="mod-status">${badge}</div>
+    <div class="mod-actions">${acts}</div>`;
+  return div;
+}
+
+function getCardClass(m) {
+  if (m.status === 'not-found') return 's-fail';
+  if (m.status === 'found' && m.hasUpdate) return 's-update';
+  if (m.status === 'found') return 's-ok';
+  return '';
+}
+
+function getIcon(n) {
+  n = n.toLowerCase();
+  if (/sodium|iris/.test(n)) return '⚡';
+  if (/xaero|minimap|worldmap/.test(n)) return '🗺';
+  if (/litematica/.test(n)) return '📐';
+  if (/tweaker|minihud|malilib/.test(n)) return '🔧';
+  if (/bobby|distant|horizon/.test(n)) return '🌄';
+  if (/inventor|invmove/.test(n)) return '🎒';
+  if (/chat/.test(n)) return '💬';
+  if (/cloth|config/.test(n)) return '⚙';
+  if (/chunk/.test(n)) return '🧱';
+  if (/firework/.test(n)) return '🎆';
+  return '📦';
+}
+
+function updateCard(m) {
+  const id = 'mc__' + m.filename.replace(/[^a-zA-Z0-9]/g, '_');
+  const old = document.getElementById(id);
+  if (!old) return;
+  const n = makeCard(m);
+  if (filterState !== 'all' && getFilterState(m) !== filterState) n.classList.add('s-hidden');
+  old.replaceWith(n);
+}
+
+// ---- フィルター ----
+document.getElementById('filter-bar').addEventListener('click', e => {
+  const b = e.target.closest('.filter-btn');
+  if (!b) return;
+  document.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  filterState = b.dataset.f;
+  render();
+});
+
+// ---- クリア ----
+document.getElementById('clear-btn').addEventListener('click', () => {
+  mods = []; filterState = 'all';
+  ['config-bar','progress-wrap','summary','filter-bar'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('dl-cta').style.display = 'none';
+  document.getElementById('summary').style.display = 'none';
+  document.getElementById('mod-list').innerHTML = '';
+  document.getElementById('upload-section').style.display = 'block';
+  document.getElementById('hero').style.display = 'block';
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.f === 'all'));
+  fileJar.value = ''; fileFolder.value = '';
+  loadVersionList();
+});
+
+// ---- 検索 ----
+document.getElementById('search-btn').addEventListener('click', runSearch);
+
+async function runSearch() {
+  const mcVer = document.getElementById('target-ver').value.trim() || '1.21.1';
+  const loader = document.getElementById('loader-sel').value;
+  const btn = document.getElementById('search-btn');
+  btn.disabled = true;
+  const pf = document.getElementById('progress-fill');
+  const pt = document.getElementById('progress-text');
+  document.getElementById('progress-wrap').style.display = 'block';
+  pf.style.width = '0%';
+  document.getElementById('progress-pct').textContent = '0%';
+
+  mods.forEach(m => { m.status = 'loading'; m.latestVersion = null; m.downloadUrl = null; m.pageUrl = null; m.hasUpdate = false; });
+  render();
+
+  let done = 0;
+  const total = mods.length;
+  const CHUNK = 3;
+
+  for (let i = 0; i < mods.length; i += CHUNK) {
+    await Promise.all(mods.slice(i, i + CHUNK).map(async m => {
+      pt.textContent = `検索中: ${m.name} (${done + 1}/${total})`;
+      await checkMod(m, mcVer, loader);
+      done++;
+      const pct = Math.round(done / total * 100);
+      pf.style.width = pct + '%';
+      document.getElementById('progress-pct').textContent = pct + '%';
+      updateCard(m);
+    }));
+  }
+
+  pt.textContent = `完了 — ${mcVer} / ${loader} で ${total}個チェックしました`;
+  renderSummary();
+  document.getElementById('filter-bar').style.display = 'flex';
+  updateFilterCount();
+  render();
+
+  const dlable = mods.filter(m => m.status === 'found' && m.downloadUrl).length;
+  // DLボタンはrenderSummary内のCTAに統合
+
+  btn.disabled = false;
+  updateSearchBtn();
+}
+
+async function checkMod(m, mcVer, loader) {
+  const hit = await mrSearch(m.name, m.slug, mcVer, loader);
+  if (!hit) { m.status = 'not-found'; return; }
+  const ver = await mrGetVer(hit.project_id, mcVer, loader);
+  if (!ver) { m.status = 'not-found'; return; }
+  m.status = 'found';
+  m.latestVersion = ver.versionNumber;
+  m.downloadUrl = ver.downloadUrl;
+  m.pageUrl = `https://modrinth.com/mod/${hit.slug}`;
+  m.hasUpdate = (m.version !== '?' && m.version !== ver.versionNumber);
+}
+
+function renderSummary() {
+  const updates = mods.filter(m => m.status === 'found' && m.hasUpdate).length;
+  const ok      = mods.filter(m => m.status === 'found' && !m.hasUpdate).length;
+  const fail    = mods.filter(m => m.status === 'not-found').length;
+  const dlable  = mods.filter(m => m.status === 'found' && m.downloadUrl).length;
+
+  document.getElementById('summary').style.display = 'block';
+  document.getElementById('summary-inner').innerHTML = `
+    <div class="sum-card s-update"><div class="sum-num">${updates}</div><div class="sum-lbl">更新あり</div></div>
+    <div class="sum-card s-ok"><div class="sum-num">${ok}</div><div class="sum-lbl">最新版</div></div>
+    <div class="sum-card s-fail"><div class="sum-num">${fail}</div><div class="sum-lbl">対応なし</div></div>
+    <div class="sum-card s-total"><div class="sum-num">${mods.length}</div><div class="sum-lbl">合計</div></div>`;
+
+  const cta = document.getElementById('dl-cta');
+  if (dlable > 0) {
+    cta.style.display = 'flex';
+    document.getElementById('dl-cta-title').textContent = `${dlable}個のMODをまとめてダウンロード`;
+    const subParts = [];
+    if (updates > 0) subParts.push(`<span class="c-green">↑ ${updates}個更新あり</span>`);
+    if (ok > 0) subParts.push(`${ok}個最新版`);
+    if (fail > 0) subParts.push(`<span class="c-red">⚠ ${fail}個対応なし（スキップ）</span>`);
+    document.getElementById('dl-cta-sub').innerHTML = subParts.join(' &nbsp;·&nbsp; ');
+  } else {
+    cta.style.display = 'none';
+  }
+}
+
+// ---- DL モーダル ----
+document.getElementById('dl-close-btn').addEventListener('click', () => {
+  document.getElementById('dl-overlay').classList.remove('show');
+  document.getElementById('dl-all-btn').disabled = false;
+});
+
+function showDlModal(targets) {
+  const overlay = document.getElementById('dl-overlay');
+  const modList = document.getElementById('dl-mod-list');
+  document.getElementById('dl-complete').classList.remove('show');
+  document.getElementById('dl-modal').querySelector('.dl-modal-header').style.display = 'flex';
+  document.getElementById('dl-stage-fetch').style.display = 'block';
+  document.getElementById('dl-fetch-bar').style.width = '0%';
+  document.getElementById('dl-fetch-count').textContent = `0 / ${targets.length}`;
+  document.getElementById('dl-current-file').textContent = '準備中...';
+  document.getElementById('dl-modal-sub').textContent = 'Modrinthからファイルを取得しています...';
+
+  modList.innerHTML = targets.map(m => `
+    <div class="dl-mod-row pending" id="dlrow_${m.filename.replace(/[^a-zA-Z0-9]/g,'_')}">
+      <span class="dm-icon">${getIcon(m.name)}</span>
+      <span class="dm-name">${esc(m.name)}</span>
+      <span class="dm-status">待機中</span>
+    </div>`).join('');
+
+  overlay.classList.add('show');
+}
+
+function updateDlRow(m, state) {
+  const id = 'dlrow_' + m.filename.replace(/[^a-zA-Z0-9]/g,'_');
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'dl-mod-row ' + state;
+  const s = el.querySelector('.dm-status');
+  if (state === 'active') s.textContent = '取得中...';
+  else if (state === 'done') s.textContent = '✓ 完了';
+  else if (state === 'failed') s.textContent = '✗ 失敗';
+  // スクロール追従
+  if (state === 'active') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+// ---- 一括DL (ZIP) ----
+document.getElementById('dl-all-btn').addEventListener('click', async () => {
+  const targets = mods.filter(m => m.status === 'found' && m.downloadUrl);
+  if (!targets.length) return;
+  const btn = document.getElementById('dl-all-btn');
+  btn.disabled = true;
+
+  // JSZip を動的ロード
+  if (!window.JSZip) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  const mcVer = document.getElementById('target-ver').value.trim() || '1.21.1';
+  showDlModal(targets);
+
+  const zip = new JSZip();
+  const folder = zip.folder(`mods_${mcVer}`);
+  const fetchBar = document.getElementById('dl-fetch-bar');
+  const fetchCount = document.getElementById('dl-fetch-count');
+  const currentFile = document.getElementById('dl-current-file');
+
+  let done = 0;
+  const CHUNK = 3;
+  for (let i = 0; i < targets.length; i += CHUNK) {
+    await Promise.all(targets.slice(i, i + CHUNK).map(async m => {
+      updateDlRow(m, 'active');
+      currentFile.textContent = m.name;
+      try {
+        const res = await fetch(m.downloadUrl);
+        const blob = await res.blob();
+        const urlName = decodeURIComponent(m.downloadUrl.split('/').pop().split('?')[0]);
+        folder.file(urlName || m.filename, blob);
+        updateDlRow(m, 'done');
+      } catch (e) {
+        console.warn('fetch failed:', m.name, e);
+        updateDlRow(m, 'failed');
+      }
+      done++;
+      const p = Math.round(done / targets.length * 100);
+      fetchBar.style.width = p + '%';
+      fetchCount.textContent = `${done} / ${targets.length}`;
+    }));
+  }
+
+  // ZIP生成フェーズ
+  currentFile.textContent = 'ZIPファイルを生成中...';
+  document.getElementById('dl-modal-sub').textContent = 'ファイルをまとめています...';
+  fetchBar.classList.add('pulsing');
+
+  const zipBlob = await zip.generateAsync({ type: 'blob' }, meta => {
+    fetchBar.style.width = Math.round(meta.percent) + '%';
+  });
+  fetchBar.classList.remove('pulsing');
+  fetchBar.style.width = '100%';
+
+  // ダウンロード実行
+  const url = URL.createObjectURL(zipBlob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `mods_${mcVer}.zip`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+  // 完了画面
+  const failed = targets.filter(m => {
+    const id = 'dlrow_' + m.filename.replace(/[^a-zA-Z0-9]/g,'_');
+    return document.getElementById(id)?.classList.contains('failed');
+  }).length;
+
+  document.getElementById('dl-stage-fetch').style.display = 'none';
+  document.getElementById('dl-modal').querySelector('.dl-modal-header').style.display = 'none';
+  document.getElementById('dl-complete-title').textContent = `${done - failed}個のMODをダウンロード完了！`;
+  document.getElementById('dl-complete-sub').textContent =
+    `mods_${mcVer}.zip を解凍してmodsフォルダに入れてください` +
+    (failed > 0 ? `（${failed}個は取得失敗）` : '');
+  document.getElementById('dl-complete').classList.add('show');
+});
+
+// ---- Modrinth API ----
+async function mrSearch(name, slug, mcVer, loader) {
+  const candidates = [slug, toSlug(name)];
+  for (const s of [...new Set(candidates)]) {
+    try {
+      const r = await fetch(`https://api.modrinth.com/v2/project/${s}`);
+      if (r.ok) { const d = await r.json(); if (d.id) return { project_id: d.id, slug: d.slug }; }
+    } catch {}
+  }
+  try {
+    const facets = JSON.stringify([["project_type:mod"],["versions:"+mcVer],["categories:"+loader]]);
+    const r = await fetch(`https://api.modrinth.com/v2/search?query=${encodeURIComponent(name)}&facets=${encodeURIComponent(facets)}&limit=8`);
+    if (!r.ok) return null;
+    const data = await r.json();
+    if (!data.hits?.length) return null;
+    const norm = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const hit = data.hits.find(h => h.title.toLowerCase().replace(/[^a-z0-9]/g, '') === norm)
+             || data.hits.find(h => candidates.includes(h.slug))
+             || data.hits[0];
+    return { project_id: hit.project_id, slug: hit.slug };
+  } catch { return null; }
+}
+
+async function mrGetVer(projectId, mcVer, loader) {
+  try {
+    const url = `https://api.modrinth.com/v2/project/${projectId}/version?game_versions=${encodeURIComponent(JSON.stringify([mcVer]))}&loaders=${encodeURIComponent(JSON.stringify([loader]))}`;
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const vers = await r.json();
+    if (!vers?.length) return null;
+    const v = vers[0];
+    const file = v.files.find(f => f.primary) || v.files[0];
+    return { versionNumber: v.version_number, downloadUrl: file?.url || null };
+  } catch { return null; }
+}
+
+function updateFilterCount() {
+  const visible = mods.filter(m => {
+    if (filterState === 'all') return true;
+    return getFilterState(m) === filterState;
+  }).length;
+  const fc = document.getElementById('filter-count');
+  if (fc) fc.textContent = `${visible}件表示`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 5000);
+}
+
+</script>
+</body>
+</html>
